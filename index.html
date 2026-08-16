@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioStudy Quest - 🧬</title>
+    <link rel="manifest" href='data:application/manifest+json,{"name":"BioStudy Quest","short_name":"BioQuest","description":"Plano de estudos gamificado para Biologia","start_url":".","display":"standalone","background_color":"#ffffff","theme_color":"#36d399","icons":[{"src":"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧬</text></svg>","sizes":"192x192","type":"image/svg+xml"}]}'>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --primary: #36d399;
+            --primary-dark: #2ab885;
+            --secondary: #5b6cf9;
+            --accent: #ff6b6b;
+            --warning: #feca57;
+            --success: #1dd1a1;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-card: #ffffff;
+            --text-primary: #2d3436;
+            --text-secondary: #636e72;
+            --border-color: #dfe6e9;
+            --shadow: 0 2px 10px rgba(0,0,0,0.08);
+            --shadow-hover: 0 4px 20px rgba(0,0,0,0.12);
+            --sidebar-width: 280px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-card: #1f2940;
+            --text-primary: #e8e8e8;
+            --text-secondary: #a0a0a0;
+            --border-color: #2d3748;
+            --shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 1001;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--bg-primary);
+            border-right: 1px solid var(--border-color);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-logo { font-size: 2rem; }
+        .sidebar-title { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+
+        .nav-menu { list-style: none; flex: 1; }
+        .nav-item { margin-bottom: 0.5rem; }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-icon { font-size: 1.25rem; }
+
+        .sidebar-footer {
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .streak-display {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover { background: var(--border-color); }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 2rem;
+            min-height: 100vh;
+            transition: var(--transition);
+        }
+
+        .page { display: none; animation: fadeIn 0.3s ease; }
+        .page.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header { margin-bottom: 2rem; }
+        .page-title { font-size: 2rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem; }
+        .page-subtitle { color: var(--text-secondary); }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .stat-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+        .stat-value { font-size: 2rem; font-weight: 700; color: var(--primary); }
+        .stat-label { color: var(--text-secondary); font-size: 0.875rem; }
+
+        .progress-container {
+            background: var(--border-color);
+            border-radius: 10px;
+            height: 12px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .content-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .content-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--primary);
+        }
+
+        .content-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .content-icon {
+            font-size: 2.5rem;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+
+        .content-title { font-size: 1.125rem; font-weight: 600; flex: 1; }
+
+        .difficulty-tag {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .difficulty-1 { background: #ff6b6b; }
+        .difficulty-2 { background: #feca57; }
+        .difficulty-3 { background: #ff9f43; }
+        .difficulty-4 { background: #1dd1a1; }
+        .difficulty-5 { background: #5b6cf9; }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: 20px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-hover);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .modal-body { padding: 1.5rem; }
+
+        .topic-category { margin-bottom: 1.5rem; }
+
+        .category-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .topic-list { list-style: none; }
+
+        .topic-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .topic-item:hover { background: var(--bg-secondary); }
+
+        .topic-checkbox {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-secondary { background: var(--bg-secondary); color: var(--text-primary); }
+
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            background: var(--bg-card);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-hover);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: slideIn 0.3s ease;
+            border-left: 4px solid var(--primary);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--bg-card);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .calendar-day.studied { background: var(--success); color: white; }
+        .calendar-day.today { border: 3px solid var(--primary); }
+
+        .achievement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .achievement-card {
+            background: var(--bg-card);
+            padding: 1rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: var(--shadow);
+        }
+
+        .achievement-icon { font-size: 2.5rem; opacity: 0.5; }
+        .achievement-card.unlocked .achievement-icon { opacity: 1; }
+
+        .mission-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 16px;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow);
+        }
+
+        .mission-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .mission-reward {
+            background: linear-gradient(135deg, #feca57, #ff9f43);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+        }
+
+        .overlay.active { display: block; }
+
+        .chart-container {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .material-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--bg-card);
+            border-radius: 12px;
+            margin-bottom: 0.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .material-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .btn-remove {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .supabase-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 0.5rem;
+        }
+
+        .supabase-status:hover { background: var(--border-color); }
+
+        .form-group { margin-bottom: 1rem; }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .form-input:focus { outline: none; border-color: var(--primary); }
+
+        .review-section { margin-bottom: 2rem; }
+
+        .review-card {
+            background: var(--bg-card);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+        }
+
+        .review-card.overdue { border-left: 4px solid var(--accent); }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-review { background: var(--warning); color: white; }
+
+        @media (max-width: 900px) {
+            .mobile-menu-btn { display: block; }
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 1rem; padding-top: 4rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .content-grid { grid-template-columns: 1fr; }
+            .modal-actions { flex-direction: column; }
+            .toast-container { left: 1rem; right: 1rem; bottom: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+    <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <span class="sidebar-logo">🧬</span>
+            <span class="sidebar-title">BioStudy Quest</span>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item"><a class="nav-link active" data-page="dashboard"><span class="nav-icon">📊</span><span>Dashboard</span></a></li>
+            <li class="nav-item"><a class="nav-link" data-page="conteudos"><span class="nav-icon">📚</span><span>Conteúdos</span></a></li>
+            <li class="nav-item"><a class="nav-link" data-page="revisao"><span class="nav-icon">🔄</span><span>Revisão</span></a></li>
+            <li class="nav-item"><a class="nav-link" data-page="missoes"><span class="nav-icon">🎯</span><span>Missões</span></a></li>
+            <li class="nav-item"><a class="nav-link" data-page="conquistas"><span class="nav-icon">🏆</span><span>Conquistas</span></a></li>
+            <li class="nav-item"><a class="nav-link" data-page="calendario"><span class="nav-icon">📅</span><span>Calendário</span></a></li>
+            <li class="nav-item"><a class="nav-link" data-page="materiais"><span class="nav-icon">📎</span><span>Materiais</span></a></li>
+            <li class="nav-item"><a class="nav-link" data-page="plano"><span class="nav-icon">📋</span><span>Plano de Estudos</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="streak-display"><span>🔥</span><span id="streakCount">0</span><span>dias</span></div>
+            <div class="theme-toggle" onclick="toggleTheme()"><span>🌓 Tema</span><span id="themeIcon">🌙</span></div>
+            <div class="supabase-status" onclick="openSupabaseConfig()">
+                <span id="supabaseStatus">🔴</span>
+                <span style="font-size: 0.875rem; color: var(--text-secondary);">Supabase</span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <section class="page active" id="dashboard">
+            <div class="page-header">
+                <h1 class="page-title">Dashboard</h1>
+                <p class="page-subtitle">Acompanhe seu progresso e continue evoluindo!</p>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-icon">🎖️</div><div class="stat-value" id="currentLevel">1</div><div class="stat-label">Nível Atual</div></div>
+                <div class="stat-card"><div class="stat-icon">⭐</div><div class="stat-value" id="totalXP">0</div><div class="stat-label">XP Total</div></div>
+                <div class="stat-card"><div class="stat-icon">⏱️</div><div class="stat-value" id="hoursStudied">0h</div><div class="stat-label">Horas Estudadas</div></div>
+                <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-value" id="contentsCompleted">0/8</div><div class="stat-label">Conteúdos Concluídos</div></div>
+            </div>
+            <div class="chart-container">
+                <h3 style="margin-bottom: 1rem;">XP dos Últimos 7 Dias</h3>
+                <canvas id="xpChart" height="80"></canvas>
+            </div>
+            <div class="stat-card" style="margin-bottom: 2rem;">
+                <h3 style="margin-bottom: 1rem;">Progresso do Nível</h3>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span>XP Atual: <strong id="currentXP">0</strong></span>
+                    <span>Próximo: <strong id="nextLevelXP">100</strong></span>
+                </div>
+                <div class="progress-container"><div class="progress-bar" id="levelProgressBar" style="width: 0%"></div></div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card"><h3 style="margin-bottom: 1rem;">📖 Próximo Conteúdo</h3><div id="nextContent">Carregando...</div></div>
+                <div class="stat-card"><h3 style="margin-bottom: 1rem;">🎯 Conteúdo Atual</h3><div id="currentContent">Carregando...</div></div>
+            </div>
+            <div class="stat-card" style="margin-top: 2rem;">
+                <h3 style="margin-bottom: 1rem;">📝 Missões Diárias</h3>
+                <div id="dailyMissionsList"></div>
+            </div>
+            <div class="stat-card" style="margin-top: 2rem;">
+                <h3 style="margin-bottom: 1rem;">🏆 Conquistas Recentes</h3>
+                <div id="recentAchievements" class="achievement-grid"></div>
+            </div>
+        </section>
+
+        <section class="page" id="conteudos">
+            <div class="page-header">
+                <h1 class="page-title">Conteúdos</h1>
+                <p class="page-subtitle">Do mais difícil para o mais fácil - baseado na sua autoavaliação</p>
+            </div>
+            <div class="content-grid" id="contentsGrid"></div>
+        </section>
+
+        <section class="page" id="revisao">
+            <div class="page-header">
+                <h1 class="page-title">Revisão Espaçada</h1>
+                <p class="page-subtitle">Revise nos momentos certos para maximizar a retenção</p>
+            </div>
+            <div class="review-section">
+                <h3 style="margin-bottom: 1rem;">📅 Hoje / Atrasados</h3>
+                <div id="todayReviews"></div>
+            </div>
+            <div class="review-section">
+                <h3 style="margin-bottom: 1rem;">🔮 Próximas Revisões</h3>
+                <div id="upcomingReviews"></div>
+            </div>
+        </section>
+
+        <section class="page" id="missoes">
+            <div class="page-header">
+                <h1 class="page-title">Missões</h1>
+                <p class="page-subtitle">Complete missões para ganhar XP extra</p>
+            </div>
+            <div id="missionsList"></div>
+        </section>
+
+        <section class="page" id="conquistas">
+            <div class="page-header">
+                <h1 class="page-title">Conquistas</h1>
+                <p class="page-subtitle">Desbloqueie conquistas especiais</p>
+            </div>
+            <div class="achievement-grid" id="achievementsGrid"></div>
+        </section>
+
+        <section class="page" id="calendario">
+            <div class="page-header">
+                <h1 class="page-title">Calendário</h1>
+                <p class="page-subtitle">Acompanhe seus dias de estudo</p>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <button class="btn btn-secondary" onclick="previousMonth()">◀ Anterior</button>
+                <h2 id="calendarMonth"></h2>
+                <button class="btn btn-secondary" onclick="nextMonth()">Próximo ▶</button>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+        </section>
+
+        <section class="page" id="materiais">
+            <div class="page-header">
+                <h1 class="page-title">Materiais</h1>
+                <p class="page-subtitle">Gerencie seus links de estudo</p>
+            </div>
+            <div class="stat-card" style="margin-bottom: 2rem;">
+                <h3 style="margin-bottom: 1rem;">Adicionar Material</h3>
+                <div class="form-group"><input type="text" class="form-input" id="materialTitle" placeholder="Título do material"></div>
+                <div class="form-group"><input type="url" class="form-input" id="materialUrl" placeholder="URL do material"></div>
+                <button class="btn btn-primary" onclick="addMaterial()">➕ Adicionar</button>
+            </div>
+            <div id="materialsList"></div>
+        </section>
+
+        <section class="page" id="plano">
+            <div class="page-header">
+                <h1 class="page-title">Plano de Estudos</h1>
+                <p class="page-subtitle">Cronograma de 8 semanas baseado na dificuldade</p>
+            </div>
+            <div class="stat-card" style="margin-bottom: 2rem;">
+                <h3 style="margin-bottom: 1rem;">📊 Ordem Pedagógica</h3>
+                <p>Os conteúdos estão organizados do mais difícil (nível 1) para o mais fácil (nível 5), conforme sua autoavaliação.</p>
+            </div>
+            <div class="stat-card" style="margin-bottom: 2rem;">
+                <h3 style="margin-bottom: 1rem;">📅 Cronograma Sugerido (8 semanas)</h3>
+                <table style="width: 100%; border-collapse: collapse;"><thead><tr style="background: var(--primary); color: white;"><th style="padding: 1rem;">Semana</th><th style="padding: 1rem;">Conteúdo</th><th style="padding: 1rem;">Horas</th></tr></thead><tbody id="studyPlanTable"></tbody></table>
+            </div>
+            <div class="stat-card">
+                <h3 style="margin-bottom: 1rem;">🔄 Repetição Espaçada</h3>
+                <p>A repetição espaçada é uma técnica baseada na curva do esquecimento de Ebbinghaus. Revisamos em intervalos crescentes (1, 3, 7, 15, 30 dias).</p>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal-overlay" id="contentModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle">Título</h2>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                    <span id="modalIcon" style="font-size: 2rem;"></span>
+                    <span class="difficulty-tag" id="modalDifficulty"></span>
+                </div>
+                <div class="progress-container" style="margin-bottom: 1rem;"><div class="progress-bar" id="modalProgressBar" style="width: 0%"></div></div>
+                <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">Progresso: <strong id="modalProgressText">0%</strong></p>
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">⏱️ Tempo estimado: <strong id="modalHours">0h</strong> | 🔄 Revisão: <strong id="modalReview">0h</strong></p>
+                <div id="modalTopics"></div>
+                <div class="modal-actions">
+                    <button class="btn btn-primary" onclick="registerStudy()">📚 Registrar Estudo (+25 XP)</button>
+                    <button class="btn btn-success" id="masterBtn" onclick="masterContent()" style="display: none;">👑 Dominar Conteúdo (+300 XP)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="supabaseConfigModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>⚙️ Configurar Supabase</h2>
+                <button class="modal-close" onclick="document.getElementById('supabaseConfigModal').classList.remove('active')">×</button>
+            </div>
+            <div class="modal-body">
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                    Configure o Supabase para sincronizar seus dados na nuvem e acessar de múltiplos dispositivos.
+                </p>
+                <div class="form-group">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">URL do Projeto</label>
+                    <input type="text" class="form-input" id="supabaseUrlInput" placeholder="https://xxxxx.supabase.co">
+                </div>
+                <div class="form-group">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Chave API (anon/public)</label>
+                    <input type="password" class="form-input" id="supabaseKeyInput" placeholder="eyJhbGciOiJIUzI1NiIsInR...">
+                </div>
+                <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 12px; margin-bottom: 1.5rem;">
+                    <h4 style="margin-bottom: 0.5rem;">📋 Como obter as credenciais:</h4>
+                    <ol style="padding-left: 1.25rem; color: var(--text-secondary); font-size: 0.875rem;">
+                        <li>Crie uma conta em <a href="https://supabase.com" target="_blank" style="color: var(--primary);">supabase.com</a></li>
+                        <li>Crie um novo projeto</li>
+                        <li>Vá em Settings → API</li>
+                        <li>Copie a URL do projeto e a chave "anon public"</li>
+                        <li>No SQL Editor, crie a tabela:<br>
+                            <code style="display: block; background: var(--bg-card); padding: 0.5rem; border-radius: 6px; margin-top: 0.5rem; font-size: 0.75rem;">
+                                CREATE TABLE progreso (<br>
+                                &nbsp;&nbsp;id UUID PRIMARY KEY,<br>
+                                &nbsp;&nbsp;dados JSONB NOT NULL,<br>
+                                &nbsp;&nbsp;atualizado_em TIMESTAMPTZ DEFAULT NOW()<br>
+                                );<br><br>
+                                -- Habilitar RLS (Row Level Security)<br>
+                                ALTER TABLE progreso ENABLE ROW LEVEL SECURITY;<br><br>
+                                -- Criar política para permitir acesso total<br>
+                                CREATE POLICY "Acesso total" ON progreso<br>
+                                FOR ALL USING (true);
+                            </code>
+                        </li>
+                    </ol>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" onclick="document.getElementById('supabaseConfigModal').classList.remove('active')">Cancelar</button>
+                    <button class="btn btn-primary" onclick="saveSupabaseConfig()">💾 Salvar Configuração</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        const contents = [
+            { id: 1, titulo: 'Botânica e Fisiologia Vegetal', nivel: 1, cor: '#36d399', icone: '🌿', horas: 10, revisao: 4, topicos: { 'Histologia': ['Meristemas', 'Parênquima', 'Colênquima', 'Esclerênquima', 'Xilema', 'Floema', 'Epiderme'], 'Morfologia': ['Raiz', 'Caule', 'Folha', 'Flor', 'Fruto', 'Semente'], 'Fisiologia': ['Absorção água', 'Seiva bruta', 'Seiva elaborada', 'Transpiração', 'Fotossíntese detalhada'], 'Hormônios': ['Auxinas', 'Giberelinas', 'Citocininas', 'Etileno', 'Ácido abscísico'], 'Reprodução': ['Ciclo haplodiplonte', 'Briófitas', 'Pteridófitas', 'Gimnospermas', 'Angiospermas', 'Polinização', 'Fecundação'] } },
+            { id: 2, titulo: 'Zoologia, Anatomia e Fisiologia Animal', nivel: 2, cor: '#5b6cf9', icone: '🦁', horas: 12, revisao: 5, topicos: { 'Invertebrados': ['Poríferos', 'Cnidários', 'Platelmintos', 'Nematelmintos', 'Anelídeos', 'Moluscos', 'Artrópodes', 'Equinodermos'], 'Vertebrados': ['Peixes', 'Anfíbios', 'Répteis', 'Aves', 'Mamíferos'], 'Sistemas': ['Digestório', 'Respiratório', 'Circulatório', 'Excretor', 'Nervoso', 'Endócrino', 'Reprodutor'] } },
+            { id: 3, titulo: 'Microbiologia e Imunologia', nivel: 3, cor: '#ff6b6b', icone: '🦠', horas: 8, revisao: 3, topicos: { 'Bactérias': ['Estrutura', 'Classificação', 'Reprodução', 'Doenças bacterianas'], 'Vírus': ['Estrutura', 'Replicação', 'Viroses principais'], 'Fungos': ['Características', 'Importância', 'Micoses'], 'Imunologia': ['Imunidade inata', 'Imunidade adaptativa', 'Anticorpos', 'Vacinas', 'Soros'] } },
+            { id: 4, titulo: 'Ensino, Didática e Metodologia', nivel: 3, cor: '#feca57', icone: '📖', horas: 6, revisao: 2, topicos: { 'Didática': ['Planejamento', 'Metodologias ativas', 'Avaliação'], 'Metodologia Científica': ['Método científico', 'Tipos de pesquisa', 'Artigos científicos'], 'Estatística': ['Média', 'Mediana', 'Moda', 'Desvio padrão', 'Gráficos'] } },
+            { id: 5, titulo: 'Legislação, Ética e Políticas Públicas', nivel: 3, cor: '#ff9f43', icone: '⚖️', horas: 5, revisao: 2, topicos: { 'Legislação Ambiental': ['Lei 9.605/98', 'Código Florestal', 'SNUC'], 'Ética': ['Código de ética biólogo', 'Bioética'], 'Políticas Públicas': ['Políticas ambientais', 'Educação ambiental'] } },
+            { id: 6, titulo: 'Biologia Celular, Molecular e Bioquímica', nivel: 4, cor: '#1dd1a1', icone: '🧫', horas: 10, revisao: 4, topicos: { 'Célula': ['Membrana plasmática', 'Organelas', 'Núcleo', 'Divisão celular'], 'Bioquímica': ['Carboidratos', 'Lipídios', 'Proteínas', 'Enzimas', 'Vitaminas'], 'Molecular': ['DNA', 'RNA', 'Replicação', 'Transcrição', 'Tradução'] } },
+            { id: 7, titulo: 'Genética e Evolução', nivel: 4, cor: '#a55eea', icone: '🧬', horas: 9, revisao: 4, topicos: { 'Genética': ['Leis de Mendel', 'Heredogramas', 'Linkage', 'Engenharia genética'], 'Evolução': ['Teorias evolutivas', 'Evidências', 'Especiação', 'Filogenia'] } },
+            { id: 8, titulo: 'Ecologia e Sustentabilidade', nivel: 4, cor: '#26de81', icone: '🌍', horas: 7, revisao: 3, topicos: { 'Ecologia': ['Níveis de organização', 'Cadeias alimentares', 'Ciclos biogeoquímicos', 'Relações ecológicas'], 'Biomas': ['Amazônia', 'Cerrado', 'Mata Atlântica', 'Caatinga', 'Pampas', 'Pantanal'], 'Sustentabilidade': ['Impacto ambiental', 'Conservação', 'Desenvolvimento sustentável'] } }
+        ];
+
+        const achievements = [
+            { id: 'first_step', nome: 'Primeiro Passo', descricao: 'Complete seu primeiro tópico', icone: '👣', xpRequired: 15 },
+            { id: 'fire_starter', nome: 'Fogo Interior', descricao: '3 dias de streak', icone: '🔥', daysRequired: 3 },
+            { id: 'fire_master', nome: 'Chama Imbatível', descricao: '7 dias de streak', icone: '💪', daysRequired: 7 },
+            { id: 'botanist', nome: 'Jardineiro Real', descricao: 'Domine Botânica', icone: '🌿', contentId: 1 },
+            { id: 'zoologist', nome: 'Zoólogo Expert', descricao: 'Domine Zoologia', icone: '🦁', contentId: 2 },
+            { id: 'omniscient', nome: 'Onisciência Biológica', descricao: 'Domine todos os conteúdos', icone: '🧠', allContents: true },
+            { id: 'xp_collector', nome: 'Acumulador de XP', descricao: 'Alcance 1000 XP', icone: '⭐', xpRequired: 1000 },
+            { id: 'level_10', nome: 'Nível 10', descricao: 'Alcance o nível 10', icone: '🎖️', levelRequired: 10 },
+            { id: 'level_50', nome: 'Nível 50', descricao: 'Alcance o nível 50', icone: '🏆', levelRequired: 50 },
+            { id: 'level_100', nome: 'Nível 100', descricao: 'Alcance o nível 100', icone: '👑', levelRequired: 100 }
+        ];
+
+        const dailyMissionsBase = [
+            { id: 'study_30min', nome: 'Estudar 30 minutos', descricao: 'Registre uma sessão de estudo', reward: 50, type: 'study' },
+            { id: 'review_content', nome: 'Revisar conteúdo', descricao: 'Complete uma revisão', reward: 30, type: 'review' },
+            { id: 'questions_5', nome: 'Resolver 5 questões', descricao: 'Marque como concluído', reward: 40, type: 'checkbox' }
+        ];
+
+        const weeklyMissions = [
+            { id: 'study_5sessions', nome: '5 sessões de estudo', descricao: 'Complete 5 sessões esta semana', reward: 150, target: 5, type: 'counter' },
+            { id: 'questions_30', nome: '30 questões', descricao: 'Resolva 30 questões esta semana', reward: 120, target: 30, type: 'counter' },
+            { id: 'advance_content', nome: 'Avançar 1 conteúdo', descricao: 'Complete um conteúdo', reward: 200, target: 1, type: 'counter' }
+        ];
+
+        const specialChallenges = [
+            { id: 'speed_20q', nome: 'Velocista', descricao: 'Resolver 20 questões em 1h', reward: 150 },
+            { id: 'review_3day', nome: 'Revisor Dedicado', descricao: 'Revisar 3 conteúdos em um dia', reward: 120 }
+        ];
+
+        let state = { xp: 0, level: 1, streak: 0, lastStudyDate: null, hoursStudied: 0, contentsProgress: {}, masteredContents: [], reviews: [], achievements: [], materials: [], dailyMissions: [], weeklyMissions: [], studySessions: [], xpHistory: [], studiedDays: [] };
+        let currentContentId = null;
+        let currentMonth = new Date();
+        let deviceId = null;
+        let supabaseClient = null;
+        
+        // Configurações do Supabase - preencha com suas credenciais
+        const SUPABASE_CONFIG = {
+            url: localStorage.getItem('bioquest_supabase_url') || '',
+            key: localStorage.getItem('bioquest_supabase_key') || ''
+        };
+        
+        function initSupabaseClient() {
+            if (SUPABASE_CONFIG.url && SUPABASE_CONFIG.key) {
+                try {
+                    supabaseClient = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.key);
+                    return true;
+                } catch (e) {
+                    console.error('Erro ao criar cliente Supabase:', e);
+                    return false;
+                }
+            }
+            return false;
+        }
+        
+        function getSupabaseUrl() { return SUPABASE_CONFIG.url; }
+        function getSupabaseKey() { return SUPABASE_CONFIG.key; }
+        function isSupabaseConfigured() { return SUPABASE_CONFIG.url && SUPABASE_CONFIG.key && supabaseClient !== null; }
+        
+        // Função para configurar Supabase via modal
+        function openSupabaseConfig() {
+            document.getElementById('supabaseUrlInput').value = SUPABASE_CONFIG.url;
+            document.getElementById('supabaseKeyInput').value = SUPABASE_CONFIG.key;
+            document.getElementById('supabaseConfigModal').classList.add('active');
+        }
+        
+        function saveSupabaseConfig() {
+            const url = document.getElementById('supabaseUrlInput').value.trim();
+            const key = document.getElementById('supabaseKeyInput').value.trim();
+            SUPABASE_CONFIG.url = url;
+            SUPABASE_CONFIG.key = key;
+            localStorage.setItem('bioquest_supabase_url', url);
+            localStorage.setItem('bioquest_supabase_key', key);
+            document.getElementById('supabaseConfigModal').classList.remove('active');
+            if (url && key) {
+                initSupabaseClient();
+                showToast('✅ Supabase configurado! Sincronizando...');
+                loadFromSupabase();
+            } else {
+                supabaseClient = null;
+                showToast('🔌 Supabase desconectado. Usando armazenamento local.');
+            }
+        }
+        
+        function checkSupabaseStatus() {
+            const statusIcon = document.getElementById('supabaseStatus');
+            if (isSupabaseConfigured()) {
+                statusIcon.textContent = '🟢';
+                statusIcon.title = 'Supabase conectado';
+            } else {
+                statusIcon.textContent = '🔴';
+                statusIcon.title = 'Supabase não configurado - clique para configurar';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => { initializeApp(); });
+
+        async function initializeApp() {
+            deviceId = localStorage.getItem('bioquest_device_id');
+            if (!deviceId) { deviceId = crypto.randomUUID(); localStorage.setItem('bioquest_device_id', deviceId); }
+            initSupabaseClient();
+            loadState();
+            initializeDailyMissions();
+            checkStreak();
+            updateAllDisplays();
+            setupNavigation();
+            registerServiceWorker();
+            checkSupabaseStatus();
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem('bioquest_state');
+            if (saved) { state = JSON.parse(saved); } else { initializeDefaultState(); }
+            if (isSupabaseConfigured()) { loadFromSupabase(); }
+        }
+
+        function initializeDefaultState() {
+            state.contentsProgress = {};
+            contents.forEach(c => { state.contentsProgress[c.id] = { progress: 0, topicsCompleted: [], studied: false, lastStudy: null }; });
+            state.dailyMissions = dailyMissionsBase.map(m => ({ ...m, completed: false }));
+            state.weeklyMissions = weeklyMissions.map(m => ({ ...m, current: 0, completed: false }));
+        }
+
+        function initializeDailyMissions() {
+            const today = new Date().toDateString();
+            const lastReset = localStorage.getItem('bioquest_daily_reset');
+            if (lastReset !== today) { state.dailyMissions = dailyMissionsBase.map(m => ({ ...m, completed: false })); localStorage.setItem('bioquest_daily_reset', today); saveState(); }
+        }
+
+        function checkStreak() {
+            const today = new Date().toDateString();
+            const yesterday = new Date(Date.now() - 86400000).toDateString();
+            if (state.lastStudyDate) {
+                const lastStudy = new Date(state.lastStudyDate).toDateString();
+                if (lastStudy !== today && lastStudy !== yesterday) { state.streak = 0; }
+            }
+        }
+
+        function setupNavigation() {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => { e.preventDefault(); navigateTo(link.dataset.page); closeSidebar(); });
+            });
+        }
+
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            document.querySelector(`[data-page="${pageId}"]`)?.classList.add('active');
+            if (pageId === 'conteudos') renderContents();
+            if (pageId === 'revisao') renderReviews();
+            if (pageId === 'missoes') renderMissions();
+            if (pageId === 'conquistas') renderAchievements();
+            if (pageId === 'calendario') renderCalendar();
+            if (pageId === 'materiais') renderMaterials();
+            if (pageId === 'plano') renderStudyPlan();
+        }
+
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('overlay').classList.toggle('active'); }
+        function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('active'); }
+
+        function toggleTheme() {
+            const body = document.body;
+            const isDark = body.dataset.theme === 'dark';
+            body.dataset.theme = isDark ? 'light' : 'dark';
+            document.getElementById('themeIcon').textContent = isDark ? '🌙' : '☀️';
+            localStorage.setItem('bioquest_theme', body.dataset.theme);
+        }
+
+        function updateAllDisplays() {
+            updateStats();
+            updateLevelProgress();
+            updateNextContent();
+            updateCurrentContent();
+            updateDailyMissions();
+            updateRecentAchievements();
+            updateStreak();
+            renderXPChart();
+            const savedTheme = localStorage.getItem('bioquest_theme');
+            if (savedTheme) { document.body.dataset.theme = savedTheme; document.getElementById('themeIcon').textContent = savedTheme === 'dark' ? '☀️' : '🌙'; }
+        }
+
+        function updateStats() {
+            document.getElementById('currentLevel').textContent = state.level;
+            document.getElementById('totalXP').textContent = state.xp.toLocaleString();
+            document.getElementById('hoursStudied').textContent = state.hoursStudied.toFixed(1) + 'h';
+            document.getElementById('contentsCompleted').textContent = `${state.masteredContents.length}/8`;
+        }
+
+        function updateLevelProgress() {
+            const xpForNext = Math.floor(100 * (1 + state.level * 0.08));
+            const xpForCurrent = Math.floor(100 * (1 + (state.level - 1) * 0.08));
+            const xpInLevel = state.xp - xpForCurrent;
+            const xpNeeded = xpForNext - xpForCurrent;
+            const percentage = Math.max(0, Math.min(100, (xpInLevel / xpNeeded) * 100));
+            document.getElementById('currentXP').textContent = state.xp.toLocaleString();
+            document.getElementById('nextLevelXP').textContent = xpForNext.toLocaleString();
+            document.getElementById('levelProgressBar').style.width = percentage + '%';
+        }
+
+        function updateNextContent() {
+            const next = contents.find(c => !state.masteredContents.includes(c.id));
+            if (next) { document.getElementById('nextContent').innerHTML = `<div style="display: flex; align-items: center; gap: 1rem;"><span style="font-size: 2rem;">${next.icone}</span><div><strong>${next.titulo}</strong><p style="color: var(--text-secondary); font-size: 0.875rem;">Nível ${next.nivel} • ${next.horas}h</p></div></div>`; }
+            else { document.getElementById('nextContent').innerHTML = '<p>🎉 Todos os conteúdos dominados!</p>'; }
+        }
+
+        function updateCurrentContent() {
+            const current = contents.find(c => { const prog = state.contentsProgress[c.id]; return prog && prog.progress > 0 && prog.progress < 100; });
+            if (current) {
+                const prog = state.contentsProgress[current.id];
+                document.getElementById('currentContent').innerHTML = `<div style="display: flex; align-items: center; gap: 1rem;"><span style="font-size: 2rem;">${current.icone}</span><div style="flex: 1;"><strong>${current.titulo}</strong><div class="progress-container" style="margin: 0.5rem 0;"><div class="progress-bar" style="width: ${prog.progress}%"></div></div><p style="color: var(--text-secondary); font-size: 0.875rem;">${prog.progress}% completo</p></div></div>`;
+            } else if (state.masteredContents.length > 0) { document.getElementById('currentContent').innerHTML = '<p>📚 Selecione um conteúdo para estudar</p>'; }
+            else { document.getElementById('currentContent').innerHTML = '<p>👋 Comece pelo primeiro conteúdo!</p>'; }
+        }
+
+        function updateDailyMissions() {
+            const container = document.getElementById('dailyMissionsList');
+            container.innerHTML = state.dailyMissions.map((mission, idx) => `<div class="mission-card" style="padding: 1rem; margin-bottom: 0.5rem;"><div class="mission-header"><div><strong>${mission.nome}</strong><p style="color: var(--text-secondary); font-size: 0.875rem;">${mission.descricao}</p></div><span class="mission-reward">+${mission.reward} XP</span></div><label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;"><input type="checkbox" ${mission.completed ? 'checked' : ''} onchange="toggleDailyMission(${idx})" ${mission.type === 'checkbox' ? '' : 'disabled'}><span>${mission.completed ? '✅ Concluída' : '⬜ Pendente'}</span></label></div>`).join('');
+        }
+
+        function updateRecentAchievements() {
+            const recent = achievements.filter(a => state.achievements.includes(a.id)).slice(0, 3);
+            const container = document.getElementById('recentAchievements');
+            if (recent.length === 0) { container.innerHTML = '<p style="color: var(--text-secondary);">Nenhuma conquista ainda. Continue estudando!</p>'; return; }
+            container.innerHTML = recent.map(a => `<div class="achievement-card unlocked"><span class="achievement-icon">${a.icone}</span><div><strong>${a.nome}</strong><p style="color: var(--text-secondary); font-size: 0.875rem;">${a.descricao}</p></div></div>`).join('');
+        }
+
+        function updateStreak() { document.getElementById('streakCount').textContent = state.streak; }
+
+        function renderContents() {
+            const grid = document.getElementById('contentsGrid');
+            grid.innerHTML = contents.map(content => {
+                const progress = state.contentsProgress[content.id] || { progress: 0 };
+                const isMastered = state.masteredContents.includes(content.id);
+                return `<div class="content-card" onclick="openContent(${content.id})"><div class="content-header"><div class="content-icon" style="background: ${content.cor}20; color: ${content.cor};">${content.icone}</div><div style="flex: 1;"><div class="content-title">${content.titulo}</div><span class="difficulty-tag difficulty-${content.nivel}">Nível ${content.nivel}</span></div></div><div class="progress-container"><div class="progress-bar" style="width: ${progress.progress}%; background: ${content.cor}"></div></div><div style="display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.875rem; color: var(--text-secondary);"><span>${progress.progress}% completo</span><span>${isMastered ? '✅ Dominado' : content.horas + 'h'}</span></div></div>`;
+            }).join('');
+        }
+
+        function openContent(id) {
+            currentContentId = id;
+            const content = contents.find(c => c.id === id);
+            const progress = state.contentsProgress[id] || { progress: 0, topicsCompleted: [] };
+            document.getElementById('modalTitle').textContent = content.titulo;
+            document.getElementById('modalIcon').textContent = content.icone;
+            document.getElementById('modalDifficulty').textContent = `Nível ${content.nivel}`;
+            document.getElementById('modalDifficulty').className = `difficulty-tag difficulty-${content.nivel}`;
+            document.getElementById('modalProgressBar').style.width = progress.progress + '%';
+            document.getElementById('modalProgressText').textContent = `${progress.progress}%`;
+            document.getElementById('modalHours').textContent = `${content.horas}h`;
+            document.getElementById('modalReview').textContent = `${content.revisao}h`;
+            const topicsContainer = document.getElementById('modalTopics');
+            topicsContainer.innerHTML = Object.entries(content.topicos).map(([categoria, topicos]) => `<div class="topic-category"><div class="category-title">📁 ${categoria}</div><ul class="topic-list">${topicos.map(topico => { const isCompleted = progress.topicsCompleted?.includes(topico); return `<li class="topic-item"><input type="checkbox" class="topic-checkbox" ${isCompleted ? 'checked' : ''} onchange="toggleTopic('${topico}')"><span style="${isCompleted ? 'text-decoration: line-through; opacity: 0.6;' : ''}">${topico}</span></li>`; }).join('')}</ul></div>`).join('');
+            document.getElementById('masterBtn').style.display = progress.progress >= 90 ? 'flex' : 'none';
+            document.getElementById('contentModal').classList.add('active');
+        }
+
+        function closeModal() { document.getElementById('contentModal').classList.remove('active'); currentContentId = null; }
+
+        function toggleTopic(topico) {
+            if (!currentContentId) return;
+            const content = contents.find(c => c.id === currentContentId);
+            const progress = state.contentsProgress[currentContentId] || { progress: 0, topicsCompleted: [], studied: false, lastStudy: null };
+            if (!progress.topicsCompleted) progress.topicsCompleted = [];
+            const index = progress.topicsCompleted.indexOf(topico);
+            const isNew = index === -1;
+            if (isNew) {
+                progress.topicsCompleted.push(topico);
+                addXP(15);
+                showToast('📝 Tópico completado! +15 XP');
+                scheduleReview(currentContentId, topico);
+                if (!state.achievements.includes('first_step')) { unlockAchievement('first_step'); }
+            } else { progress.topicsCompleted.splice(index, 1); }
+            const totalTopics = Object.values(content.topicos).reduce((acc, arr) => acc + arr.length, 0);
+            progress.progress = Math.round((progress.topicsCompleted.length / totalTopics) * 100);
+            state.contentsProgress[currentContentId] = progress;
+            saveState();
+            updateAllDisplays();
+            openContent(currentContentId);
+        }
+
+        function scheduleReview(contentId, topico) { state.reviews.push({ contentId, topico, interval: 0, nextReview: Date.now() + 86400000 }); }
+
+        function registerStudy() {
+            if (!currentContentId) return;
+            const progress = state.contentsProgress[currentContentId];
+            addXP(25);
+            state.hoursStudied += 0.5;
+            progress.studied = true;
+            progress.lastStudy = new Date().toISOString();
+            state.contentsProgress[currentContentId] = progress;
+            updateStreakOnStudy();
+            state.studySessions.push({ date: new Date().toISOString(), contentId: currentContentId, duration: 0.5 });
+            state.xpHistory.push({ date: new Date().toDateString(), xp: 25 });
+            const studyMission = state.weeklyMissions.find(m => m.id === 'study_5sessions');
+            if (studyMission && !studyMission.completed) { studyMission.current++; if (studyMission.current >= studyMission.target) { studyMission.completed = true; addXP(studyMission.reward); showToast(`🎯 Missão semanal completada! +${studyMission.reward} XP`); } }
+            if (progress.progress >= 90) { document.getElementById('masterBtn').style.display = 'flex'; }
+            saveState();
+            updateAllDisplays();
+            showToast('📚 Estudo registrado! +25 XP');
+            closeModal();
+        }
+
+        function masterContent() {
+            if (!currentContentId) return;
+            const content = contents.find(c => c.id === currentContentId);
+            if (!state.masteredContents.includes(currentContentId)) {
+                state.masteredContents.push(currentContentId);
+                addXP(300);
+                showToast(`👑 ${content.titulo} dominado! +300 XP`);
+                if (currentContentId === 1 && !state.achievements.includes('botanist')) { unlockAchievement('botanist'); }
+                if (currentContentId === 2 && !state.achievements.includes('zoologist')) { unlockAchievement('zoologist'); }
+                if (state.masteredContents.length === contents.length && !state.achievements.includes('omniscient')) { unlockAchievement('omniscient'); }
+                const advanceMission = state.weeklyMissions.find(m => m.id === 'advance_content');
+                if (advanceMission && !advanceMission.completed) { advanceMission.current++; if (advanceMission.current >= advanceMission.target) { advanceMission.completed = true; addXP(advanceMission.reward); showToast(`🎯 Missão semanal completada! +${advanceMission.reward} XP`); } }
+            }
+            saveState();
+            updateAllDisplays();
+            closeModal();
+        }
+
+        function updateStreakOnStudy() {
+            const today = new Date().toDateString();
+            const yesterday = new Date(Date.now() - 86400000).toDateString();
+            if (state.lastStudyDate) {
+                const lastStudy = new Date(state.lastStudyDate).toDateString();
+                if (lastStudy === today) { return; }
+                else if (lastStudy === yesterday) { state.streak++; }
+                else { state.streak = 1; }
+            } else { state.streak = 1; }
+            state.lastStudyDate = new Date().toISOString();
+            if (!state.studiedDays.includes(today)) { state.studiedDays.push(today); }
+            if (state.streak >= 3 && !state.achievements.includes('fire_starter')) { unlockAchievement('fire_starter'); }
+            if (state.streak >= 7 && !state.achievements.includes('fire_master')) { unlockAchievement('fire_master'); }
+        }
+
+        function addXP(amount) {
+            state.xp += amount;
+            const xpNeeded = Math.floor(100 * (1 + state.level * 0.08));
+            while (state.xp >= xpNeeded) { state.level++; showToast(`🎉 Nível ${state.level} alcançado!`); }
+            if (state.xp >= 1000 && !state.achievements.includes('xp_collector')) { unlockAchievement('xp_collector'); }
+            if (state.level >= 10 && !state.achievements.includes('level_10')) { unlockAchievement('level_10'); }
+            if (state.level >= 50 && !state.achievements.includes('level_50')) { unlockAchievement('level_50'); }
+            if (state.level >= 100 && !state.achievements.includes('level_100')) { unlockAchievement('level_100'); }
+        }
+
+        function unlockAchievement(id) {
+            if (!state.achievements.includes(id)) { state.achievements.push(id); const achievement = achievements.find(a => a.id === id); showToast(`🏆 Conquista desbloqueada: ${achievement.nome}`); }
+        }
+
+        function renderReviews() {
+            const now = Date.now();
+            const todayReviews = state.reviews.filter(r => r.nextReview <= now);
+            const upcomingReviews = state.reviews.filter(r => r.nextReview > now);
+            const todayContainer = document.getElementById('todayReviews');
+            if (todayReviews.length === 0) { todayContainer.innerHTML = '<p style="color: var(--text-secondary);">Nenhuma revisão pendente para hoje! 🎉</p>'; }
+            else { todayContainer.innerHTML = todayReviews.map(r => { const content = contents.find(c => c.id === r.contentId); const isOverdue = r.nextReview < now - 86400000; return `<div class="review-card ${isOverdue ? 'overdue' : ''}"><div><strong>${content.icone} ${r.topico}</strong><p style="color: var(--text-secondary); font-size: 0.875rem;">${content.titulo}</p></div><button class="btn-small btn-review" onclick="completeReview('${r.contentId}', '${r.topico}')">✅ Revisado +10 XP</button></div>`; }).join(''); }
+            const upcomingContainer = document.getElementById('upcomingReviews');
+            if (upcomingReviews.length === 0) { upcomingContainer.innerHTML = '<p style="color: var(--text-secondary);">Nenhuma revisão agendada.</p>'; }
+            else { upcomingContainer.innerHTML = upcomingReviews.slice(0, 10).map(r => { const content = contents.find(c => c.id === r.contentId); const nextDate = new Date(r.nextReview); return `<div class="review-card"><div><strong>${content.icone} ${r.topico}</strong><p style="color: var(--text-secondary); font-size: 0.875rem;">${content.titulo}</p></div><span style="color: var(--text-secondary); font-size: 0.875rem;">📅 ${nextDate.toLocaleDateString('pt-BR')}</span></div>`; }).join(''); }
+        }
+
+        function completeReview(contentId, topico) {
+            const reviewIndex = state.reviews.findIndex(r => r.contentId == contentId && r.topico === topico);
+            if (reviewIndex === -1) return;
+            const review = state.reviews[reviewIndex];
+            review.interval++;
+            const intervals = [1, 3, 7, 15, 30];
+            const daysToAdd = intervals[Math.min(review.interval, intervals.length - 1)];
+            if (review.interval >= intervals.length) { state.reviews.splice(reviewIndex, 1); showToast('🎉 Revisão completa! Tópico dominado!'); }
+            else { review.nextReview = Date.now() + (daysToAdd * 86400000); showToast('✅ Revisão registrada! Próxima em ' + daysToAdd + ' dias'); }
+            addXP(10);
+            const reviewMission = state.dailyMissions.find(m => m.id === 'review_content');
+            if (reviewMission && !reviewMission.completed) { reviewMission.completed = true; addXP(reviewMission.reward); showToast(`🎯 Missão diária completada! +${reviewMission.reward} XP`); }
+            saveState();
+            renderReviews();
+            updateAllDisplays();
+        }
+
+        function renderMissions() {
+            const container = document.getElementById('missionsList');
+            let html = '<h3 style="margin-bottom: 1rem;">📅 Missões Diárias</h3>';
+            html += state.dailyMissions.map(mission => `<div class="mission-card"><div class="mission-header"><div><strong>${mission.nome}</strong><p style="color: var(--text-secondary); font-size: 0.875rem;">${mission.descricao}</p></div><span class="mission-reward">+${mission.reward} XP</span></div><label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;"><input type="checkbox" ${mission.completed ? 'checked' : ''} onchange="toggleDailyMission(${state.dailyMissions.indexOf(mission)})" ${mission.type !== 'checkbox' ? 'disabled' : ''}><span>${mission.completed ? '✅ Concluída' : '⬜ Pendente'}</span></label></div>`).join('');
+            html += '<h3 style="margin: 2rem 0 1rem;">📆 Missões Semanais</h3>';
+            html += state.weeklyMissions.map(mission => `<div class="mission-card"><div class="mission-header"><div><strong>${mission.nome}</strong><p style="color: var(--text-secondary); font-size: 0.875rem;">${mission.descricao}</p></div><span class="mission-reward">+${mission.reward} XP</span></div><div class="progress-container"><div class="progress-bar" style="width: ${(mission.current / mission.target) * 100}%"></div></div><p style="margin-top: 0.5rem; color: var(--text-secondary); font-size: 0.875rem;">${mission.current}/${mission.target} ${mission.completed ? '✅ Concluída' : ''}</p></div>`).join('');
+            html += '<h3 style="margin: 2rem 0 1rem;">⭐ Desafios Especiais</h3>';
+            html += specialChallenges.map(challenge => `<div class="mission-card"><div class="mission-header"><div><strong>${challenge.nome}</strong><p style="color: var(--text-secondary); font-size: 0.875rem;">${challenge.descricao}</p></div><span class="mission-reward">+${challenge.reward} XP</span></div><button class="btn btn-secondary" onclick="showToast('Desafio em breve!')">🚧 Em desenvolvimento</button></div>`).join('');
+            container.innerHTML = html;
+        }
+
+        function toggleDailyMission(index) {
+            const mission = state.dailyMissions[index];
+            if (!mission.completed) { mission.completed = true; addXP(mission.reward); showToast(`🎯 Missão completada! +${mission.reward} XP`); saveState(); updateAllDisplays(); }
+        }
+
+        function renderAchievements() {
+            const container = document.getElementById('achievementsGrid');
+            container.innerHTML = achievements.map(a => { const unlocked = state.achievements.includes(a.id); return `<div class="achievement-card ${unlocked ? 'unlocked' : ''}"><span class="achievement-icon">${unlocked ? a.icone : '🔒'}</span><div><strong>${a.nome}</strong><p style="color: var(--text-secondary); font-size: 0.875rem;">${a.descricao}</p></div></div>`; }).join('');
+        }
+
+        function renderCalendar() {
+            const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+            document.getElementById('calendarMonth').textContent = `${monthNames[currentMonth.getMonth()]} ${currentMonth.getFullYear()}`;
+            const year = currentMonth.getFullYear();
+            const month = currentMonth.getMonth();
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date();
+            const grid = document.getElementById('calendarGrid');
+            let html = '';
+            for (let i = 0; i < firstDay; i++) { html += '<div></div>'; }
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = new Date(year, month, day).toDateString();
+                const isStudied = state.studiedDays.includes(dateStr);
+                const isToday = day === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+                html += `<div class="calendar-day ${isStudied ? 'studied' : ''} ${isToday ? 'today' : ''}">${day}</div>`;
+            }
+            grid.innerHTML = html;
+        }
+
+        function previousMonth() { currentMonth.setMonth(currentMonth.getMonth() - 1); renderCalendar(); }
+        function nextMonth() { currentMonth.setMonth(currentMonth.getMonth() + 1); renderCalendar(); }
+
+        function renderMaterials() {
+            const container = document.getElementById('materialsList');
+            if (state.materials.length === 0) { container.innerHTML = '<p style="color: var(--text-secondary);">Nenhum material salvo.</p>'; return; }
+            container.innerHTML = state.materials.map((m, idx) => `<div class="material-item"><a href="${m.url}" target="_blank" class="material-link">📎 ${m.title}</a><button class="btn-remove" onclick="removeMaterial(${idx})">🗑️</button></div>`).join('');
+        }
+
+        function addMaterial() {
+            const title = document.getElementById('materialTitle').value.trim();
+            const url = document.getElementById('materialUrl').value.trim();
+            if (!title || !url) { showToast('❌ Preencha todos os campos!'); return; }
+            state.materials.push({ title, url });
+            saveState();
+            renderMaterials();
+            document.getElementById('materialTitle').value = '';
+            document.getElementById('materialUrl').value = '';
+            showToast('✅ Material adicionado!');
+        }
+
+        function removeMaterial(index) { state.materials.splice(index, 1); saveState(); renderMaterials(); showToast('🗑️ Material removido!'); }
+
+        function renderStudyPlan() {
+            const tbody = document.getElementById('studyPlanTable');
+            const weeks = [{ content: contents[0], week: 1 }, { content: contents[0], week: 2 }, { content: contents[1], week: 3 }, { content: contents[1], week: 4 }, { content: contents[2], week: 5 }, { content: contents[3], week: 5 }, { content: contents[4], week: 6 }, { content: contents[5], week: 6 }, { content: contents[6], week: 7 }, { content: contents[7], week: 8 }];
+            tbody.innerHTML = weeks.map(w => `<tr style="border-bottom: 1px solid var(--border-color);"><td style="padding: 1rem;">${w.week}ª</td><td style="padding: 1rem;">${w.content.icone} ${w.content.titulo}</td><td style="padding: 1rem;">${w.content.horas}h</td></tr>`).join('');
+        }
+
+        function renderXPChart() {
+            const canvas = document.getElementById('xpChart');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            const last7Days = [];
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date(Date.now() - (i * 86400000)).toDateString();
+                const dayXP = state.xpHistory.filter(h => h.date === date).reduce((sum, h) => sum + h.xp, 0);
+                last7Days.push(dayXP);
+            }
+            const maxXP = Math.max(...last7Days, 50);
+            const barWidth = canvas.width / 7 - 10;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            last7Days.forEach((xp, i) => {
+                const barHeight = (xp / maxXP) * (canvas.height - 20);
+                const x = i * (barWidth + 10) + 5;
+                const y = canvas.height - barHeight - 10;
+                const gradient = ctx.createLinearGradient(0, y, 0, canvas.height);
+                gradient.addColorStop(0, '#36d399');
+                gradient.addColorStop(1, '#5b6cf9');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(x, y, barWidth, barHeight);
+                ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text-primary');
+                ctx.font = '12px Segoe UI';
+                ctx.textAlign = 'center';
+                ctx.fillText(xp, x + barWidth / 2, y - 5);
+            });
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.animation = 'slideIn 0.3s ease reverse'; setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        function saveState() {
+            localStorage.setItem('bioquest_state', JSON.stringify(state));
+            if (isSupabaseConfigured()) { saveToSupabase(); }
+        }
+
+        async function saveToSupabase() {
+            if (!supabaseClient) return;
+            try {
+                const { error } = await supabaseClient
+                    .from('progreso')
+                    .upsert({
+                        id: deviceId,
+                        dados: state,
+                        atualizado_em: new Date().toISOString()
+                    }, { onConflict: 'id' });
+                
+                if (error) throw error;
+                console.log('✅ Supabase sync successful');
+            } catch (e) {
+                console.log('❌ Supabase sync failed:', e);
+            }
+        }
+
+        async function loadFromSupabase() {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('progreso')
+                    .select('*')
+                    .eq('id', deviceId)
+                    .single();
+                
+                if (error && error.code !== 'PGRST116') throw error;
+                if (data && data.dados) {
+                    state = { ...state, ...data.dados };
+                    saveState();
+                    showToast('☁️ Dados carregados da nuvem!');
+                }
+            } catch (e) {
+                console.log('❌ Supabase load failed:', e);
+            }
+        }
+
+        function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                const swCode = `const CACHE_NAME = 'bioquest-v1'; self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(cache => { return cache.addAll(['./', './index.html']); })); }); self.addEventListener('fetch', e => { e.respondWith(caches.match(e.request).then(response => { return response || fetch(e.request); })); });`;
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(blob);
+                navigator.serviceWorker.register(swUrl).then(() => console.log('Service Worker registered')).catch(err => console.log('SW registration failed:', err));
+            }
+        }
+
+        window.toggleSidebar = toggleSidebar;
+        window.closeSidebar = closeSidebar;
+        window.toggleTheme = toggleTheme;
+        window.openContent = openContent;
+        window.closeModal = closeModal;
+        window.toggleTopic = toggleTopic;
+        window.registerStudy = registerStudy;
+        window.masterContent = masterContent;
+        window.toggleDailyMission = toggleDailyMission;
+        window.completeReview = completeReview;
+        window.addMaterial = addMaterial;
+        window.removeMaterial = removeMaterial;
+        window.previousMonth = previousMonth;
+        window.nextMonth = nextMonth;
+        window.openSupabaseConfig = openSupabaseConfig;
+        window.saveSupabaseConfig = saveSupabaseConfig;
+    </script>
+</body>
+</html>
