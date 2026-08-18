@@ -1,0 +1,182 @@
+/*
+Theme Name: BioTech Clube
+Theme URI: https://biotechclube.example.com
+Author: BioTech Dev Team
+Author URI: https://biotechclube.example.com
+Description: Tema profissional para grupos de pesquisa escolar, focado em ciência, biologia e tecnologia. Possui gestão completa de projetos, eventos e publicações.
+Version: 1.0.0
+Requires at least: 6.0
+Tested up to: 6.4
+Requires PHP: 8.0
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: biotech-clube
+Tags: education, science, blog, custom-menu, featured-images, theme-options
+
+BioTech Clube - Tema WordPress para Ciência e Educação
+*/
+
+/* =========================================
+   1. Variáveis CSS (Design System)
+   ========================================= */
+:root {
+    /* Paleta de Cores */
+    --color-primary: #00897B;      /* Verde Teal Científico */
+    --color-primary-dark: #005B4F;
+    --color-secondary: #1976D2;    /* Azul Pesquisa */
+    --color-secondary-dark: #0D47A1;
+    --color-accent: #FFCA28;       /* Amarelo Inovação (detalhes) */
+    
+    --color-text-main: #333333;
+    --color-text-light: #666666;
+    --color-bg-body: #F9FAFB;
+    --color-bg-white: #FFFFFF;
+    --color-border: #E5E7EB;
+
+    /* Tipografia */
+    --font-heading: 'Montserrat', sans-serif;
+    --font-body: 'Open Sans', sans-serif;
+    
+    /* Espaçamento */
+    --spacing-xs: 0.5rem;
+    --spacing-sm: 1rem;
+    --spacing-md: 2rem;
+    --spacing-lg: 4rem;
+    --spacing-xl: 6rem;
+
+    /* Layout */
+    --container-width: 1200px;
+    --header-height: 80px;
+    --border-radius: 8px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --transition: all 0.3s ease;
+}
+
+/* =========================================
+   2. Reset & Base
+   ========================================= */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-body);
+    color: var(--color-text-main);
+    background-color: var(--color-bg-body);
+    line-height: 1.6;
+    font-size: 16px;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: var(--spacing-sm);
+    color: var(--color-primary-dark);
+}
+
+a {
+    color: var(--color-secondary);
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+a:hover {
+    color: var(--color-secondary-dark);
+    text-decoration: underline;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+ul {
+    list-style: none;
+}
+
+/* =========================================
+   3. Utilitários
+   ========================================= */
+.container {
+    max-width: var(--container-width);
+    margin: 0 auto;
+    padding: 0 var(--spacing-sm);
+}
+
+.section-padding {
+    padding: var(--spacing-lg) 0;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.btn {
+    display: inline-block;
+    padding: 12px 24px;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border: none;
+    transition: var(--transition);
+}
+
+.btn-primary {
+    background-color: var(--color-primary);
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background-color: var(--color-primary-dark);
+    color: #fff;
+    text-decoration: none;
+}
+
+.btn-secondary {
+    background-color: transparent;
+    border: 2px solid var(--color-secondary);
+    color: var(--color-secondary);
+}
+
+.btn-secondary:hover {
+    background-color: var(--color-secondary);
+    color: #fff;
+    text-decoration: none;
+}
+
+/* Classes de acessibilidade (Screen Reader Text) */
+.screen-reader-text {
+    border: 0;
+    clip: rect(1px, 1px, 1px, 1px);
+    clip-path: inset(50%);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    width: 1px;
+    word-wrap: normal !important;
+}
+
+/* Skip Link para acessibilidade */
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 2.5em;
+    z-index: 999999;
+    background-color: var(--color-primary);
+    color: #fff;
+    padding: 15px 23px 14px;
+    text-decoration: none;
+}
+
+.skip-link:focus {
+    left: 0;
+}
