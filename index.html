@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BioTech Clube - Grupo de pesquisa escolar dedicado à ciência, biologia, tecnologia e inovação. Conheça nossos projetos e atividades.">
+    <meta name="keywords" content="ciência, biologia, tecnologia, pesquisa, escola, inovação, sustentabilidade, meio ambiente">
+    <meta name="author" content="BioTech Clube">
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="BioTech Clube | Ciência, Pesquisa e Inovação">
+    <meta property="og:description" content="Grupo de pesquisa escolar dedicado à investigação científica e inovação tecnológica.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    
+    <title>BioTech Clube | Ciência, Pesquisa e Inovação</title>
+    
+    <!-- Favicon (substitua pelo seu favicon real) -->
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">🧬</span>
+                BioTech Clube
+            </a>
+            
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link active">Início</a></li>
+                <li><a href="sobre.html" class="nav-link">Sobre o Clube</a></li>
+                <li><a href="projetos.html" class="nav-link">Projetos</a></li>
+                <li><a href="eventos.html" class="nav-link">Eventos</a></li>
+                <li><a href="publicacoes.html" class="nav-link">Publicações</a></li>
+                <li><a href="contato.html" class="nav-link">Contato</a></li>
+                <li>
+                    <button class="theme-toggle" aria-label="Alternar tema" title="Alternar tema claro/escuro">
+                        🌙
+                    </button>
+                </li>
+            </ul>
+            
+            <div class="hamburger" aria-label="Menu" role="button" tabindex="0">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text fade-in">
+                    <h1>Ciência, tecnologia e inovação transformando ideias em conhecimento</h1>
+                    <p>O BioTech Clube é um grupo de pesquisa escolar que une estudantes apaixonados por ciência, biologia e tecnologia para desenvolver projetos inovadores que podem transformar o mundo.</p>
+                    <div class="hero-buttons">
+                        <a href="sobre.html" class="btn btn-outline">Conheça o Clube</a>
+                        <a href="projetos.html" class="btn btn-primary" style="background-color: white; color: var(--primary-color);">Veja nossos projetos</a>
+                    </div>
+                </div>
+                <div class="hero-image fade-in">
+                    <!-- 
+                        IMAGEM DO HERO: Substitua esta imagem por uma imagem real relacionada ao clube
+                        Sugestão: Use uma foto de alunos em laboratório ou uma ilustração de DNA/tecnologia
+                        Tamanho recomendado: 600x400px
+                    -->
+                    <img src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600&h=400&fit=crop" 
+                         alt="Ilustração de ciência e biologia com DNA e microscópio" 
+                         width="600" 
+                         height="400"
+                         loading="lazy">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sobre o BioTech Clube -->
+    <section class="section" id="sobre">
+        <div class="container">
+            <div class="grid grid-2" style="align-items: center;">
+                <div class="fade-in">
+                    <!-- 
+                        IMAGEM SOBRE: Substitua por uma foto do grupo ou laboratório
+                        Tamanho recomendado: 500x400px
+                    -->
+                    <img src="https://images.unsplash.com/photo-1576086213369-97a306d36557?w=500&h=400&fit=crop" 
+                         alt="Estudantes trabalhando em laboratório de ciências" 
+                         width="500" 
+                         height="400"
+                         loading="lazy"
+                         style="border-radius: var(--border-radius-lg); box-shadow: var(--shadow-lg);">
+                </div>
+                <div class="fade-in">
+                    <h2>Sobre o BioTech Clube</h2>
+                    <p>O BioTech Clube é um grupo de pesquisa escolar dedicado à investigação científica, à educação ambiental, à biologia e à utilização da tecnologia como ferramenta para transformar ideias em projetos.</p>
+                    <p>Nosso objetivo é estimular a curiosidade científica dos alunos, promover a aprendizagem prática e desenvolver soluções inovadoras para problemas reais, sempre com foco na sustentabilidade e no impacto social positivo.</p>
+                    <a href="sobre.html" class="btn btn-primary mt-1">Saiba mais sobre o clube</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Áreas de Atuação -->
+    <section class="section" style="background-color: var(--off-white);">
+        <div class="container">
+            <h2 class="section-title fade-in">Áreas de Atuação</h2>
+            <div class="areas-grid">
+                <div class="area-card fade-in">
+                    <div class="area-icon">🧬</div>
+                    <h3>Biologia</h3>
+                    <p>Estudos sobre seres vivos, genética, microbiologia e processos biológicos fundamentais.</p>
+                </div>
+                <div class="area-card fade-in">
+                    <div class="area-icon">🔬</div>
+                    <h3>Pesquisa Científica</h3>
+                    <p>Desenvolvimento de metodologias científicas, experimentação e análise de dados.</p>
+                </div>
+                <div class="area-card fade-in">
+                    <div class="area-icon">🌱</div>
+                    <h3>Meio Ambiente</h3>
+                    <p>Projetos focados em conservação ambiental, ecologia e sustentabilidade.</p>
+                </div>
+                <div class="area-card fade-in">
+                    <div class="area-icon">💻</div>
+                    <h3>Tecnologia</h3>
+                    <p>Uso de ferramentas tecnológicas, programação e automação em projetos científicos.</p>
+                </div>
+                <div class="area-card fade-in">
+                    <div class="area-icon">🌎</div>
+                    <h3>Sustentabilidade</h3>
+                    <p>Soluções sustentáveis, energias renováveis e práticas eco-friendly.</p>
+                </div>
+                <div class="area-card fade-in">
+                    <div class="area-icon">🧪</div>
+                    <h3>Experimentação</h3>
+                    <p>Práticas laboratoriais, testes e validação de hipóteses científicas.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projetos em Destaque -->
+    <section class="section" id="projetos">
+        <div class="container">
+            <h2 class="section-title fade-in">Projetos em Destaque</h2>
+            <div class="grid grid-3">
+                <!-- Projeto 1 -->
+                <!-- 
+                    PARA SUBSTITUIR PROJETOS:
+                    1. Altere o data-category para a categoria desejada
+                    2. Substitua a imagem (src) por uma imagem do projeto real
+                    3. Edite o título, descrição, categoria, ano e status
+                    4. Mantenha a estrutura do card para consistência
+                -->
+                <article class="card project-card fade-in" data-category="biologia">
+                    <img src="https://images.unsplash.com/photo-1576086213369-97a306d36557?w=400&h=250&fit=crop" 
+                         alt="Projeto de Análise de DNA" 
+                         class="card-image"
+                         loading="lazy">
+                    <div class="card-content">
+                        <span class="project-category" style="color: var(--secondary-color); font-weight: 600; font-size: 0.875rem;">Biologia</span>
+                        <h3 class="card-title">Análise de DNA de Plantas Nativas</h3>
+                        <p class="card-text">Estudo genético de plantas nativas da região para identificar características de resistência e adaptação ambiental.</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                            <div>
+                                <span class="project-year" style="font-size: 0.875rem; color: var(--medium-gray);">2024</span>
+                                <span class="project-status" style="background-color: var(--success); color: white; padding: 0.25rem 0.75rem; border-radius: var(--border-radius-sm); font-size: 0.75rem; margin-left: 0.5rem;">Em andamento</span>
+                            </div>
+                            <button class="btn btn-secondary view-project-btn" style="padding: 0.5rem 1rem; font-size: 0.875rem;">Ver projeto</button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Projeto 2 -->
+                <article class="card project-card fade-in" data-category="meio-ambiente">
+                    <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=400&h=250&fit=crop" 
+                         alt="Projeto de Compostagem" 
+                         class="card-image"
+                         loading="lazy">
+                    <div class="card-content">
+                        <span class="project-category" style="color: var(--secondary-color); font-weight: 600; font-size: 0.875rem;">Meio Ambiente</span>
+                        <h3 class="card-title">Sistema de Compostagem Escolar</h3>
+                        <p class="card-text">Implementação de sistema de compostagem para reduzir resíduos orgânicos da escola e produzir adubo natural.</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                            <div>
+                                <span class="project-year" style="font-size: 0.875rem; color: var(--medium-gray);">2024</span>
+                                <span class="project-status" style="background-color: var(--success); color: white; padding: 0.25rem 0.75rem; border-radius: var(--border-radius-sm); font-size: 0.75rem; margin-left: 0.5rem;">Em andamento</span>
+                            </div>
+                            <button class="btn btn-secondary view-project-btn" style="padding: 0.5rem 1rem; font-size: 0.875rem;">Ver projeto</button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Projeto 3 -->
+                <article class="card project-card fade-in" data-category="tecnologia">
+                    <img src="https://images.unsplash.com/photo-1555255710-8368e8a224ba?w=400&h=250&fit=crop" 
+                         alt="Projeto de Automação" 
+                         class="card-image"
+                         loading="lazy">
+                    <div class="card-content">
+                        <span class="project-category" style="color: var(--secondary-color); font-weight: 600; font-size: 0.875rem;">Tecnologia</span>
+                        <h3 class="card-title">Automação de Estufa com Arduino</h3>
+                        <p class="card-text">Desenvolvimento de sistema automatizado para controle de temperatura e umidade em estufa de plantas.</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                            <div>
+                                <span class="project-year" style="font-size: 0.875rem; color: var(--medium-gray);">2023</span>
+                                <span class="project-status" style="background-color: var(--info); color: white; padding: 0.25rem 0.75rem; border-radius: var(--border-radius-sm); font-size: 0.75rem; margin-left: 0.5rem;">Concluído</span>
+                            </div>
+                            <button class="btn btn-secondary view-project-btn" style="padding: 0.5rem 1rem; font-size: 0.875rem;">Ver projeto</button>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            <div class="text-center mt-2">
+                <a href="projetos.html" class="btn btn-primary">Ver todos os projetos</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Eventos Recentes -->
+    <section class="section" id="eventos" style="background-color: var(--off-white);">
+        <div class="container">
+            <h2 class="section-title fade-in">Eventos Recentes</h2>
+            <div class="grid grid-3">
+                <!-- Evento 1 -->
+                <!-- 
+                    PARA SUBSTITUIR EVENTOS:
+                    1. Altere a data, nome, local e descrição
+                    2. Substitua a imagem por uma foto real do evento
+                    3. Mantenha a estrutura para consistência
+                -->
+                <article class="card fade-in">
+                    <img src="https://images.unsplash.com/photo-1544531586-fde5298cdd40?w=400&h=250&fit=crop" 
+                         alt="Feira de Ciências 2024" 
+                         class="card-image"
+                         loading="lazy">
+                    <div class="card-content">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <span style="color: var(--primary-color); font-weight: 600;">📅 15 Out 2024</span>
+                        </div>
+                        <h3 class="card-title">Feira de Ciências Escolar</h3>
+                        <p class="card-text" style="margin-bottom: 0.5rem;"><strong>Local:</strong> Ginásio da Escola</p>
+                        <p class="card-text">Apresentação dos projetos desenvolvidos pelos alunos do BioTech Clube para a comunidade escolar.</p>
+                        <a href="eventos.html" class="btn btn-secondary mt-1" style="width: 100%;">Saiba mais</a>
+                    </div>
+                </article>
+
+                <!-- Evento 2 -->
+                <article class="card fade-in">
+                    <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=400&h=250&fit=crop" 
+                         alt="Workshop de Biotecnologia" 
+                         class="card-image"
+                         loading="lazy">
+                    <div class="card-content">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <span style="color: var(--primary-color); font-weight: 600;">📅 22 Set 2024</span>
+                        </div>
+                        <h3 class="card-title">Workshop de Biotecnologia</h3>
+                        <p class="card-text" style="margin-bottom: 0.5rem;"><strong>Local:</strong> Laboratório de Biologia</p>
+                        <p class="card-text">Workshop prático sobre técnicas de extração de DNA e análise genética básica.</p>
+                        <a href="eventos.html" class="btn btn-secondary mt-1" style="width: 100%;">Saiba mais</a>
+                    </div>
+                </article>
+
+                <!-- Evento 3 -->
+                <article class="card fade-in">
+                    <img src="https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=400&h=250&fit=crop" 
+                         alt="Visita Técnica" 
+                         class="card-image"
+                         loading="lazy">
+                    <div class="card-content">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <span style="color: var(--primary-color); font-weight: 600;">📅 10 Ago 2024</span>
+                        </div>
+                        <h3 class="card-title">Visita Técnica ao Museu de Ciências</h3>
+                        <p class="card-text" style="margin-bottom: 0.5rem;"><strong>Local:</strong> Museu de Ciências Naturais</p>
+                        <p class="card-text">Visita guiada às exposições de biologia e tecnologia com foco em pesquisas científicas.</p>
+                        <a href="eventos.html" class="btn btn-secondary mt-1" style="width: 100%;">Saiba mais</a>
+                    </div>
+                </article>
+            </div>
+            <div class="text-center mt-2">
+                <a href="eventos.html" class="btn btn-primary">Ver todos os eventos</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Estatísticas -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-item fade-in">
+                    <!-- 
+                        PARA ALTERAR NÚMEROS:
+                        Modifique o atributo data-target para o número desejado
+                        O JavaScript fará a animação automaticamente
+                    -->
+                    <h3><span class="stat-number" data-target="10">0</span>+</h3>
+                    <p>Projetos Desenvolvidos</p>
+                </div>
+                <div class="stat-item fade-in">
+                    <h3><span class="stat-number" data-target="50">0</span>+</h3>
+                    <p>Alunos Envolvidos</p>
+                </div>
+                <div class="stat-item fade-in">
+                    <h3><span class="stat-number" data-target="15">0</span>+</h3>
+                    <p>Eventos Realizados</p>
+                </div>
+                <div class="stat-item fade-in">
+                    <h3><span class="stat-number" data-target="5">0</span>+</h3>
+                    <p>Áreas de Pesquisa</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="fade-in">
+                <h2>Descubra o que estamos pesquisando</h2>
+                <p style="max-width: 600px; margin: 0 auto var(--spacing-md);">Explore nossos projetos e conheça as descobertas e inovações que nossos alunos estão desenvolvendo.</p>
+                <a href="projetos.html" class="btn btn-primary">Explorar projetos</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>🧬 BioTech Clube</h3>
+                    <p>Grupo de pesquisa escolar dedicado à ciência, biologia, tecnologia e inovação. Transformando ideias em conhecimento desde 2023.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Links Rápidos</h3>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Início</a></li>
+                        <li><a href="sobre.html">Sobre o Clube</a></li>
+                        <li><a href="projetos.html">Projetos</a></li>
+                        <li><a href="eventos.html">Eventos</a></li>
+                        <li><a href="publicacoes.html">Publicações</a></li>
+                        <li><a href="contato.html">Contato</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contato</h3>
+                    <p>📧 biotechclube@escola.edu.br</p>
+                    <p>📍 Rua da Educação, 123 - Centro</p>
+                    <div class="social-links mt-1">
+                        <!-- 
+                            PARA ADICIONAR REDES SOCIAIS:
+                            Substitua os links (#) pelos links reais das redes sociais do clube
+                        -->
+                        <a href="#" class="social-link" aria-label="Instagram">📷</a>
+                        <a href="#" class="social-link" aria-label="Facebook">📘</a>
+                        <a href="#" class="social-link" aria-label="YouTube">▶️</a>
+                        <a href="#" class="social-link" aria-label="LinkedIn">💼</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 BioTech Clube. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button class="back-to-top" aria-label="Voltar ao topo" title="Voltar ao topo">⬆️</button>
+
+    <!-- Modal para Detalhes de Projetos -->
+    <div class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Detalhes do Projeto</h3>
+                <button class="modal-close" aria-label="Fechar modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="modal-description" style="margin-bottom: 1rem;"></p>
+                <p><strong>Categoria:</strong> <span id="modal-category"></span></p>
+                <p><strong>Ano:</strong> <span id="modal-year"></span></p>
+                <p><strong>Status:</strong> <span id="modal-status"></span></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary modal-close">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/script.js"></script>
+</body>
+</html>
